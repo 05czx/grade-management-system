@@ -396,7 +396,8 @@ for t in [
     "实现学生端个人成绩单、GPA 计算、成绩分布与趋势图表；",
     "实现专业、班级、课程、用户等基础数据管理；",
     "提供响应式的前端界面与现代化的交互设计（侧边栏折叠、面包屑、用户信息等）；",
-    "提供 Docker Compose 部署方案，便于演示与交付。",
+    "提供 Docker Compose 部署方案，便于演示与交付；",
+    "将项目源代码托管至 GitHub 进行展示（https://github.com/05czx/grade-management-system）。",
 ]:
     bullet(t)
 h2("1.3 开发环境与技术栈")

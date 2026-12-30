@@ -2,6 +2,8 @@
 
 基于 **Spring Boot 4 + Vue 3** 的高校成绩管理系统课程设计项目，支持管理员、教师、学生三类角色，覆盖成绩录入、审核、查询、统计与基础数据管理等核心业务，并提供 Docker Compose 一键部署方案。
 
+> GitHub 仓库：<https://github.com/05czx/grade-management-system>
+
 ## 功能概览
 
 | 角色 | 功能 |
