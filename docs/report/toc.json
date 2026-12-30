@@ -1,317 +1,202 @@
 [
  {
   "level": 1,
-  "title": "第1章 绪论",
-  "page": 5
+  "title": "一 引言",
+  "page": 4
  },
  {
   "level": 2,
-  "title": "1.1 设计背景与意义",
-  "page": 5
+  "title": "1.1 项目介绍",
+  "page": 4
  },
  {
   "level": 2,
-  "title": "1.2 设计目标",
-  "page": 5
+  "title": "1.2 系统开发环境",
+  "page": 4
  },
  {
   "level": 2,
-  "title": "1.3 开发环境与技术栈",
+  "title": "1.3 主要技术与工具简介",
+  "page": 5
+ },
+ {
+  "level": 1,
+  "title": "二 需求分析",
   "page": 6
  },
  {
-  "level": 1,
-  "title": "第2章 需求分析",
-  "page": 7
+  "level": 2,
+  "title": "2.1 功能需求",
+  "page": 6
  },
  {
   "level": 2,
-  "title": "2.1 用户角色与权限",
+  "title": "2.2 非功能需求（性能、安全性、可用性等）",
   "page": 7
- },
- {
-  "level": 2,
-  "title": "2.2 功能需求",
-  "page": 7
- },
- {
-  "level": 3,
-  "title": "2.2.1 管理员端",
-  "page": 7
- },
- {
-  "level": 3,
-  "title": "2.2.2 教师端",
-  "page": 7
- },
- {
-  "level": 3,
-  "title": "2.2.3 学生端",
-  "page": 8
- },
- {
-  "level": 2,
-  "title": "2.3 核心业务流程",
-  "page": 8
- },
- {
-  "level": 2,
-  "title": "2.4 非功能需求",
-  "page": 9
  },
  {
   "level": 1,
-  "title": "第3章 系统总体设计",
-  "page": 10
+  "title": "三 系统设计",
+  "page": 7
  },
  {
   "level": 2,
-  "title": "3.1 系统总体架构",
-  "page": 10
+  "title": "3.1 系统总体结构",
+  "page": 7
  },
  {
   "level": 2,
-  "title": "3.2 后端分层结构",
-  "page": 10
- },
- {
-  "level": 2,
-  "title": "3.3 前端结构",
-  "page": 11
- },
- {
-  "level": 2,
-  "title": "3.4 权限与安全设计",
-  "page": 11
+  "title": "3.2 功能模块划分与设计",
+  "page": 8
  },
  {
   "level": 3,
-  "title": "3.4.1 登录认证流程",
-  "page": 11
+  "title": "3.2.1 表现层设计（接口设计）",
+  "page": 8
  },
  {
   "level": 3,
-  "title": "3.4.2 角色权限矩阵",
+  "title": "3.2.2 业务层设计（核心业务逻辑、方法实现）",
+  "page": 10
+ },
+ {
+  "level": 3,
+  "title": "3.2.3 持久层设计（Mapper接口）",
+  "page": 11
+ },
+ {
+  "level": 2,
+  "title": "3.3 数据库设计",
+  "page": 12
+ },
+ {
+  "level": 3,
+  "title": "3.3.1 E-R图",
+  "page": 12
+ },
+ {
+  "level": 3,
+  "title": "3.3.2 数据表结构",
   "page": 12
  },
  {
   "level": 2,
-  "title": "3.5 统一响应与异常处理",
-  "page": 12
+  "title": "3.4 界面设计",
+  "page": 19
  },
  {
   "level": 1,
-  "title": "第4章 数据库设计",
-  "page": 14
- },
- {
-  "level": 2,
-  "title": "4.1 概念设计",
-  "page": 14
- },
- {
-  "level": 2,
-  "title": "4.2 数据库表总览",
-  "page": 14
- },
- {
-  "level": 2,
-  "title": "4.3 数据表结构",
-  "page": 15
- },
- {
-  "level": 3,
-  "title": "4.3.1 sys_user（用户表（管理员、教师、学生统一账号））",
-  "page": 15
- },
- {
-  "level": 3,
-  "title": "4.3.2 college（学院表）",
-  "page": 15
- },
- {
-  "level": 3,
-  "title": "4.3.3 teacher（教师信息表）",
-  "page": 16
- },
- {
-  "level": 3,
-  "title": "4.3.4 major（专业表）",
-  "page": 16
- },
- {
-  "level": 3,
-  "title": "4.3.5 class_info（行政班级表）",
-  "page": 16
- },
- {
-  "level": 3,
-  "title": "4.3.6 student（学生信息表）",
-  "page": 17
- },
- {
-  "level": 3,
-  "title": "4.3.7 semester（学期表（学年 / 学期 / 起止日期 / 当前学期标识））",
-  "page": 17
- },
- {
-  "level": 3,
-  "title": "4.3.8 course（课程表）",
-  "page": 18
- },
- {
-  "level": 3,
-  "title": "4.3.9 teaching_class（教学班表（课程 + 教师 + 学期 的开课记录））",
-  "page": 18
- },
- {
-  "level": 3,
-  "title": "4.3.10 teaching_class_class（教学班授课对象表（教学班面向的行政班级，用于批量选课与按班级管理））",
-  "page": 19
- },
- {
-  "level": 3,
-  "title": "4.3.11 enrollment（选课表（学生 - 教学班 选课记录））",
-  "page": 19
- },
- {
-  "level": 3,
-  "title": "4.3.12 grade（成绩表（平时成绩、期末成绩、总评成绩、录入教师、审核状态））",
-  "page": 20
- },
- {
-  "level": 2,
-  "title": "4.4 数据库约束与索引设计",
-  "page": 20
- },
- {
-  "level": 2,
-  "title": "4.5 测试数据设计",
+  "title": "四 系统实现",
   "page": 21
  },
  {
-  "level": 1,
-  "title": "第5章 系统详细设计与实现",
-  "page": 23
+  "level": 2,
+  "title": "4.1 开发环境配置",
+  "page": 21
  },
  {
   "level": 2,
-  "title": "5.1 认证授权模块",
+  "title": "4.2 主要功能模块实现",
+  "page": 21
+ },
+ {
+  "level": 3,
+  "title": "4.2.1 用户登录与权限控制模块",
+  "page": 21
+ },
+ {
+  "level": 3,
+  "title": "4.2.2 教师成绩录入模块",
+  "page": 22
+ },
+ {
+  "level": 3,
+  "title": "4.2.3 管理员成绩审核与统计模块",
   "page": 23
  },
  {
-  "level": 2,
-  "title": "5.2 教师端成绩录入",
-  "page": 23
- },
- {
-  "level": 2,
-  "title": "5.3 管理员端成绩查询、审核与统计",
+  "level": 3,
+  "title": "4.2.4 学生成绩查询模块",
   "page": 24
  },
  {
-  "level": 2,
-  "title": "5.4 学生端成绩查询",
+  "level": 3,
+  "title": "4.2.5 基础数据管理模块",
+  "page": 25
+ },
+ {
+  "level": 1,
+  "title": "五 系统测试",
   "page": 26
  },
  {
   "level": 2,
-  "title": "5.5 基础数据管理模块",
+  "title": "5.1 测试环境",
+  "page": 26
+ },
+ {
+  "level": 2,
+  "title": "5.2 功能测试用例及结果",
+  "page": 26
+ },
+ {
+  "level": 2,
+  "title": "5.3 性能与兼容性测试",
   "page": 28
  },
  {
-  "level": 2,
-  "title": "5.6 前端界面与交互设计",
+  "level": 1,
+  "title": "六 部署与运行说明",
   "page": 29
  },
  {
+  "level": 2,
+  "title": "6.1 部署步骤",
+  "page": 29
+ },
+ {
+  "level": 2,
+  "title": "6.2 系统运行环境要求与访问方式",
+  "page": 30
+ },
+ {
   "level": 1,
-  "title": "第6章 系统测试",
-  "page": 32
+  "title": "七 总结与展望",
+  "page": 31
  },
  {
   "level": 2,
-  "title": "6.1 测试环境",
-  "page": 32
+  "title": "7.1 项目总结",
+  "page": 31
  },
  {
   "level": 2,
-  "title": "6.2 后端接口测试",
-  "page": 32
+  "title": "7.2 遇到的问题及解决方法",
+  "page": 31
  },
  {
   "level": 2,
-  "title": "6.3 前端页面测试",
+  "title": "7.3 系统不足与改进方向",
+  "page": 32
+ },
+ {
+  "level": 1,
+  "title": "附录（可选）",
   "page": 33
  },
  {
   "level": 2,
-  "title": "6.4 数据一致性与安全性检查",
+  "title": "附录1：主要源代码目录结构",
   "page": 33
  },
  {
   "level": 2,
-  "title": "6.5 测试结论",
-  "page": 34
+  "title": "附录2：数据库建表SQL脚本",
+  "page": 33
  },
  {
-  "level": 1,
-  "title": "第7章 系统部署",
+  "level": 2,
+  "title": "附录3：系统运行截图",
   "page": 35
- },
- {
-  "level": 2,
-  "title": "7.1 部署架构与文件",
-  "page": 35
- },
- {
-  "level": 2,
-  "title": "7.2 服务编排设计",
-  "page": 35
- },
- {
-  "level": 2,
-  "title": "7.3 启动命令与访问方式",
-  "page": 36
- },
- {
-  "level": 1,
-  "title": "第8章 总结与展望",
-  "page": 38
- },
- {
-  "level": 2,
-  "title": "8.1 工作总结",
-  "page": 38
- },
- {
-  "level": 2,
-  "title": "8.2 不足与改进方向",
-  "page": 38
- },
- {
-  "level": 2,
-  "title": "8.3 收获",
-  "page": 38
- },
- {
-  "level": 1,
-  "title": "参考文献",
-  "page": 39
- },
- {
-  "level": 1,
-  "title": "附录",
-  "page": 40
- },
- {
-  "level": 2,
-  "title": "附录 A 项目目录结构",
-  "page": 40
- },
- {
-  "level": 2,
-  "title": "附录 B 演示账号",
-  "page": 40
  }
 ]
