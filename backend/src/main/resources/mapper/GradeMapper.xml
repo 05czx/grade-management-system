@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.university.grade.mapper.GradeMapper">
+
+    <!-- 管理员成绩查询公共关联 -->
+    <sql id="adminJoins">
+        FROM grade g
+        JOIN teaching_class tc ON tc.id = g.teaching_class_id
+        JOIN course co ON co.id = tc.course_id
+        JOIN semester se ON se.id = tc.semester_id
+        JOIN teacher t ON t.id = tc.teacher_id
+        JOIN sys_user tu ON tu.id = t.user_id
+        JOIN student s ON s.id = g.student_id
+        JOIN sys_user u ON u.id = s.user_id
+        JOIN class_info c ON c.id = s.class_id
+        JOIN major m ON m.id = c.major_id
+        LEFT JOIN enrollment e ON e.teaching_class_id = g.teaching_class_id AND e.student_id = g.student_id
+        LEFT JOIN sys_user et ON et.id = g.entry_teacher_id
+        LEFT JOIN sys_user au ON au.id = g.auditor_id
+    </sql>
+
+    <!-- 管理员成绩查询公共条件：专业 / 班级 / 课程 / 学期 / 教学班 / 审核状态 / 学号姓名关键字 -->
+    <sql id="adminFilters">
+        <if test="q.majorId != null">
+            AND m.id = #{q.majorId}
+        </if>
+        <if test="q.classId != null">
+            AND c.id = #{q.classId}
+        </if>
+        <if test="q.courseId != null">
+            AND co.id = #{q.courseId}
+        </if>
+        <if test="q.semesterId != null">
+            AND tc.semester_id = #{q.semesterId}
+        </if>
+        <if test="q.teachingClassId != null">
+            AND tc.id = #{q.teachingClassId}
+        </if>
+        <if test="q.auditStatus != null">
+            AND g.audit_status = #{q.auditStatus}
+        </if>
+        <if test="q.keyword != null and q.keyword != ''">
+            AND (s.student_no LIKE CONCAT('%', #{q.keyword}, '%')
+                 OR u.real_name LIKE CONCAT('%', #{q.keyword}, '%'))
+        </if>
+    </sql>
+
+    <!-- 管理员成绩明细列 -->
+    <sql id="adminGradeColumns">
+        SELECT g.id AS gradeId,
+               s.id AS studentId,
+               s.student_no AS studentNo,
+               u.real_name AS studentName,
+               c.id AS classId,
+               c.class_code AS classCode,
+               c.class_name AS className,
+               m.id AS majorId,
+               m.major_name AS majorName,
+               co.id AS courseId,
+               co.course_code AS courseCode,
+               co.course_name AS courseName,
+               co.credit AS credit,
+               tc.id AS teachingClassId,
+               tc.teaching_class_name AS teachingClassName,
+               tu.real_name AS teacherName,
+               tc.semester_id AS semesterId,
+               se.semester_code AS semesterCode,
+               se.semester_name AS semesterName,
+               tc.academic_year AS academicYear,
+               tc.term AS term,
+               g.usual_score AS usualScore,
+               g.final_score AS finalScore,
+               g.total_score AS totalScore,
+               COALESCE(e.is_retake, 0) AS isRetake,
+               g.audit_status AS auditStatus,
+               g.remark AS remark,
+               g.entry_teacher_id AS entryTeacherId,
+               et.real_name AS entryTeacherName,
+               g.entered_at AS enteredAt,
+               g.auditor_id AS auditorId,
+               au.real_name AS auditorName,
+               g.audited_at AS auditedAt,
+               g.audit_remark AS auditRemark
+    </sql>
+
+    <!-- 教学班学生名单 + 成绩（教师端） -->
+    <select id="selectStudentsByTeachingClass" resultType="com.university.grade.vo.TeacherGradeStudentVO">
+        SELECT g.id AS gradeId,
+               s.id AS studentId,
+               s.student_no AS studentNo,
+               u.real_name AS studentName,
+               c.id AS classId,
+               c.class_code AS classCode,
+               c.class_name AS className,
+               g.usual_score AS usualScore,
+               g.final_score AS finalScore,
+               g.total_score AS totalScore,
+               g.audit_status AS auditStatus,
+               g.audit_remark AS auditRemark,
+               g.remark AS remark,
+               e.is_retake AS isRetake
+        FROM enrollment e
+        JOIN student s ON s.id = e.student_id
+        JOIN sys_user u ON u.id = s.user_id
+        JOIN class_info c ON c.id = s.class_id
+        LEFT JOIN grade g ON g.teaching_class_id = e.teaching_class_id AND g.student_id = e.student_id
+        WHERE e.teaching_class_id = #{teachingClassId}
+          AND e.status = 1
+        ORDER BY s.student_no ASC
+    </select>
+
+    <!-- 管理员多条件分页查询成绩 -->
+    <select id="selectAdminGradePage" resultType="com.university.grade.vo.GradePageVO">
+        <include refid="adminGradeColumns"/>
+        <include refid="adminJoins"/>
+        <where>
+            <include refid="adminFilters"/>
+        </where>
+        ORDER BY g.id DESC
+    </select>
+
+    <!-- 管理员多条件成绩明细（导出用，不分页） -->
+    <select id="selectAdminGradeList" resultType="com.university.grade.vo.GradePageVO">
+        <include refid="adminGradeColumns"/>
+        <include refid="adminJoins"/>
+        <where>
+            <include refid="adminFilters"/>
+        </where>
+        ORDER BY g.id DESC
+    </select>
+
+    <!-- 学生成绩单（仅审核通过的成绩） -->
+    <select id="selectStudentTranscript" resultType="com.university.grade.vo.StudentTranscriptVO">
+        SELECT g.id AS gradeId,
+               se.id AS semesterId,
+               se.semester_code AS semesterCode,
+               se.semester_name AS semesterName,
+               tc.academic_year AS academicYear,
+               tc.term AS term,
+               co.id AS courseId,
+               co.course_code AS courseCode,
+               co.course_name AS courseName,
+               co.credit AS credit,
+               co.course_type AS courseType,
+               tc.id AS teachingClassId,
+               tc.teaching_class_name AS teachingClassName,
+               tu.real_name AS teacherName,
+               g.usual_score AS usualScore,
+               g.final_score AS finalScore,
+               g.total_score AS totalScore,
+               g.remark AS remark,
+               COALESCE(e.is_retake, 0) AS isRetake
+        FROM grade g
+        JOIN teaching_class tc ON tc.id = g.teaching_class_id
+        JOIN course co ON co.id = tc.course_id
+        JOIN semester se ON se.id = tc.semester_id
+        JOIN teacher t ON t.id = tc.teacher_id
+        JOIN sys_user tu ON tu.id = t.user_id
+        LEFT JOIN enrollment e ON e.teaching_class_id = g.teaching_class_id AND e.student_id = g.student_id
+        WHERE g.student_id = #{studentId}
+          AND g.audit_status = 2
+        <if test="semesterId != null">
+            AND tc.semester_id = #{semesterId}
+        </if>
+        ORDER BY tc.semester_id DESC, co.course_code ASC, g.id ASC
+    </select>
+
+    <!-- 管理员成绩总览统计（仅审核通过的成绩） -->
+    <select id="selectGradeStatistics" resultType="com.university.grade.vo.GradeStatisticsVO">
+        SELECT COUNT(*) AS totalCount,
+               ROUND(AVG(g.total_score), 2) AS averageScore,
+               MAX(g.total_score) AS maxScore,
+               MIN(g.total_score) AS minScore,
+               SUM(CASE WHEN g.total_score >= 90 THEN 1 ELSE 0 END) AS excellentCount,
+               SUM(CASE WHEN g.total_score >= 80 AND g.total_score &lt; 90 THEN 1 ELSE 0 END) AS goodCount,
+               SUM(CASE WHEN g.total_score >= 70 AND g.total_score &lt; 80 THEN 1 ELSE 0 END) AS mediumCount,
+               SUM(CASE WHEN g.total_score >= 60 AND g.total_score &lt; 70 THEN 1 ELSE 0 END) AS passCount,
+               SUM(CASE WHEN g.total_score &lt; 60 THEN 1 ELSE 0 END) AS failCount,
+               ROUND(SUM(CASE WHEN g.total_score >= 60 THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS passingRate,
+               ROUND(SUM(CASE WHEN g.total_score >= 90 THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS excellentRate
+        <include refid="adminJoins"/>
+        <where>
+            g.audit_status = 2
+            AND g.total_score IS NOT NULL
+            <include refid="adminFilters"/>
+        </where>
+    </select>
+
+    <!-- 按教学班汇总统计（仅审核通过的成绩） -->
+    <select id="selectTeachingClassStatistics" resultType="com.university.grade.vo.TeachingClassStatisticsVO">
+        SELECT tc.id AS teachingClassId,
+               tc.teaching_class_code AS teachingClassCode,
+               tc.teaching_class_name AS teachingClassName,
+               co.course_name AS courseName,
+               co.credit AS credit,
+               tu.real_name AS teacherName,
+               se.semester_name AS semesterName,
+               tc.academic_year AS academicYear,
+               tc.term AS term,
+               COUNT(*) AS totalCount,
+               ROUND(AVG(g.total_score), 2) AS averageScore,
+               MAX(g.total_score) AS maxScore,
+               MIN(g.total_score) AS minScore,
+               SUM(CASE WHEN g.total_score >= 90 THEN 1 ELSE 0 END) AS excellentCount,
+               SUM(CASE WHEN g.total_score >= 80 AND g.total_score &lt; 90 THEN 1 ELSE 0 END) AS goodCount,
+               SUM(CASE WHEN g.total_score >= 70 AND g.total_score &lt; 80 THEN 1 ELSE 0 END) AS mediumCount,
+               SUM(CASE WHEN g.total_score >= 60 AND g.total_score &lt; 70 THEN 1 ELSE 0 END) AS passCount,
+               SUM(CASE WHEN g.total_score &lt; 60 THEN 1 ELSE 0 END) AS failCount,
+               ROUND(SUM(CASE WHEN g.total_score >= 60 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS passingRate,
+               ROUND(SUM(CASE WHEN g.total_score >= 90 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS excellentRate
+        <include refid="adminJoins"/>
+        <where>
+            g.audit_status = 2
+            AND g.total_score IS NOT NULL
+            <include refid="adminFilters"/>
+        </where>
+        GROUP BY tc.id, tc.teaching_class_code, tc.teaching_class_name, co.course_name, co.credit,
+                 tu.real_name, se.semester_name, tc.academic_year, tc.term, tc.semester_id
+        ORDER BY tc.semester_id DESC, tc.id ASC
+    </select>
+
+</mapper>

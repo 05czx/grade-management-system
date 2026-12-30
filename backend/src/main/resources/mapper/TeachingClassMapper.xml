@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.university.grade.mapper.TeachingClassMapper">
+
+    <!-- 教师所授教学班列表（含选课人数与成绩审核进度） -->
+    <select id="selectTeacherTeachingClasses" resultType="com.university.grade.vo.TeacherTeachingClassVO">
+        SELECT tc.id AS teachingClassId,
+               tc.teaching_class_code AS teachingClassCode,
+               tc.teaching_class_name AS teachingClassName,
+               tc.course_id AS courseId,
+               co.course_code AS courseCode,
+               co.course_name AS courseName,
+               co.credit AS credit,
+               tc.semester_id AS semesterId,
+               se.semester_code AS semesterCode,
+               se.semester_name AS semesterName,
+               tc.academic_year AS academicYear,
+               tc.term AS term,
+               tc.class_time AS classTime,
+               tc.capacity AS capacity,
+               tc.status AS status,
+               (SELECT COUNT(*) FROM enrollment e
+                 WHERE e.teaching_class_id = tc.id AND e.status = 1) AS studentCount,
+               (SELECT COUNT(*) FROM grade g
+                 WHERE g.teaching_class_id = tc.id) AS gradedCount,
+               (SELECT COUNT(*) FROM grade g
+                 WHERE g.teaching_class_id = tc.id AND g.audit_status = 1) AS pendingCount,
+               (SELECT COUNT(*) FROM grade g
+                 WHERE g.teaching_class_id = tc.id AND g.audit_status = 2) AS approvedCount,
+               (SELECT COUNT(*) FROM grade g
+                 WHERE g.teaching_class_id = tc.id AND g.audit_status = 3) AS rejectedCount
+        FROM teaching_class tc
+        JOIN course co ON co.id = tc.course_id
+        JOIN semester se ON se.id = tc.semester_id
+        WHERE tc.teacher_id = #{teacherId}
+        <if test="semesterId != null">
+            AND tc.semester_id = #{semesterId}
+        </if>
+        ORDER BY tc.semester_id DESC, tc.id ASC
+    </select>
+
+</mapper>

@@ -1,0 +1,109 @@
+# ============================================================
+# 大学成绩管理系统 - Docker Compose 一键部署
+#   服务：mysql（MySQL 8）+ backend（Spring Boot）+ frontend（Nginx + Vue 3）
+#   启动：docker compose up -d --build
+#   访问：http://localhost（前端）  http://localhost:18080/api/health（后端健康检查）
+# ============================================================
+name: grade-management
+
+services:
+  # ------------------------- MySQL 8 -------------------------
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-GradeRoot@2026}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-grade_management}
+      # 业务账号：MySQL 初始化时自动创建，并授予 grade_management 库的全部权限
+      MYSQL_USER: ${DB_USERNAME:-grade_app}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-GradeApp@2026}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+08:00
+    ports:
+      # 仅用于本机数据库客户端连接调试，避免与宿主机 3306 冲突；不需要可删除
+      - "${MYSQL_HOST_PORT:-13306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # 数据卷为空的首次启动会自动按文件名顺序执行：建表 -> 导入测试数据
+      - ./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/02_data.sql:/docker-entrypoint-initdb.d/02_data.sql:ro
+    healthcheck:
+      # 使用 TCP 探测，避免初始化临时实例（仅 socket）造成的误判
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - grade-net
+
+  # ------------------------- Spring Boot 后端 -------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: grade-management-backend:1.0.0
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      # 与 application.yml 中的 ${DB_HOST} / ${DB_PORT} / ${DB_NAME} / ${DB_USERNAME} / ${DB_PASSWORD} 对应
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE:-grade_management}
+      DB_USERNAME: ${DB_USERNAME:-grade_app}
+      DB_PASSWORD: ${DB_PASSWORD:-GradeApp@2026}
+      # JWT 密钥（HS256，长度不少于 32 字节），生产环境请通过 .env 覆盖
+      JWT_SECRET: ${JWT_SECRET:-grade-management-jwt-secret-key-2025-2026-please-change-in-production}
+      JAVA_OPTS: "${JAVA_OPTS:--Xms256m -Xmx512m -Dfile.encoding=UTF-8}"
+      TZ: Asia/Shanghai
+    ports:
+      # 直接访问后端接口 / 健康检查（可选，前端已通过 Nginx 代理）；冲突时修改 BACKEND_PORT
+      - "${BACKEND_PORT:-18080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    networks:
+      - grade-net
+
+  # ------------------------- 前端 Nginx -------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: grade-management-frontend:1.0.0
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      # 浏览器访问入口；如宿主机 80 端口被占用，可在 .env 中设置 WEB_PORT=8088
+      - "${WEB_PORT:-80}:80"
+    environment:
+      TZ: Asia/Shanghai
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - grade-net
+
+# ------------------------- 数据卷 -------------------------
+volumes:
+  mysql_data:
+    name: grade_management_mysql_data
+
+# ------------------------- 自定义网络 -------------------------
+networks:
+  grade-net:
+    name: grade_management_net
+    driver: bridge
