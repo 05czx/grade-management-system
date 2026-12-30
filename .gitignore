@@ -23,3 +23,10 @@ run-logs/
 
 # ---------- 提交材料目录（报告、AI 记录、源码压缩包，单独提交，不纳入仓库） ----------
 提交材料/
+
+# ---------- 设计报告生成中间文件 ----------
+docs/report/*.pdf
+docs/report/preview*/
+docs/report/checks.json
+docs/report/check_stdout.txt
+docs/report/dbg_*
