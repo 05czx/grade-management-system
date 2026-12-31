@@ -33,6 +33,12 @@
             <el-option v-for="item in statusOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
+        <el-form-item label="类型">
+          <el-select v-model="query.gradeType" style="width: 120px">
+            <el-option label="全部类型" value="" />
+            <el-option v-for="item in gradeTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="关键字">
           <el-input
             v-model="query.keyword"
@@ -86,32 +92,37 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="42" :selectable="(row) => row.auditStatus === 1" />
-        <el-table-column prop="studentNo" label="学号" width="112" />
-        <el-table-column prop="studentName" label="姓名" width="84" />
-        <el-table-column prop="courseName" label="课程" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="studentNo" label="学号" width="100" />
+        <el-table-column prop="studentName" label="姓名" width="72" />
+        <el-table-column prop="courseName" label="课程" min-width="104" show-overflow-tooltip />
+        <el-table-column label="类型" width="70" align="center">
+          <template #default="{ row }">
+            <el-tag :type="gradeTypeTagType(row)" effect="light" size="small">{{ gradeTypeLabel(row) }}</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column label="平时" width="62" align="center">
           <template #default="{ row }">{{ formatScore(row.usualScore) }}</template>
         </el-table-column>
         <el-table-column label="期末" width="62" align="center">
           <template #default="{ row }">{{ formatScore(row.finalScore) }}</template>
         </el-table-column>
-        <el-table-column label="总评" width="76" align="center">
+        <el-table-column label="总评" width="68" align="center">
           <template #default="{ row }">
             <span class="total-score" :class="{ fail: row.totalScore !== null && Number(row.totalScore) < 60 }">
               {{ formatScore(row.totalScore) }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="82" align="center">
+        <el-table-column label="状态" width="74" align="center">
           <template #default="{ row }">
             <el-tag :type="auditStatusType(row.auditStatus)" effect="light" size="small">
               {{ auditStatusLabel(row.auditStatus) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="teachingClassName" label="教学班" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="majorName" label="专业" min-width="130" show-overflow-tooltip />
-        <el-table-column label="操作" width="160" fixed="right" align="center">
+        <el-table-column prop="teachingClassName" label="教学班" min-width="128" show-overflow-tooltip />
+        <el-table-column prop="majorName" label="专业" min-width="96" show-overflow-tooltip />
+        <el-table-column label="操作" width="146" fixed="right" align="center">
           <template #default="{ row }">
             <el-button link type="primary" @click="openDetail(row)">详情</el-button>
             <el-button v-if="row.auditStatus === 1" link type="success" @click="handleApprove([row.gradeId])">
@@ -201,6 +212,7 @@ const query = reactive({
   courseId: '',
   semesterId: '',
   auditStatus: '',
+  gradeType: '',
   keyword: ''
 })
 
@@ -210,6 +222,30 @@ const statusOptions = [
   { value: 2, label: '已通过' },
   { value: 3, label: '已驳回' }
 ]
+
+const gradeTypeOptions = [
+  { value: 'normal', label: '正常' },
+  { value: 'makeup', label: '补考' },
+  { value: 'retake', label: '重修' },
+  { value: 'deferred', label: '缓考' },
+  { value: 'absent', label: '缺考' }
+]
+
+/** 成绩类型：补考 / 重修 / 缓考 / 缺考 / 作弊 / 正常 */
+function gradeTypeLabel(row) {
+  if (row.remark === '补考') return '补考'
+  if (Number(row.isRetake) === 1 || row.remark === '重修') return '重修'
+  if (row.remark) return row.remark
+  return '正常'
+}
+
+function gradeTypeTagType(row) {
+  const label = gradeTypeLabel(row)
+  if (label === '补考') return 'warning'
+  if (label === '重修') return 'danger'
+  if (label === '正常') return 'info'
+  return 'primary'
+}
 
 const tableData = ref([])
 const total = ref(0)
@@ -233,6 +269,9 @@ function buildFilterParams() {
   if (query.semesterId !== '' && query.semesterId !== null && query.semesterId !== undefined) params.semesterId = query.semesterId
   if (query.auditStatus !== '' && query.auditStatus !== null && query.auditStatus !== undefined) {
     params.auditStatus = query.auditStatus
+  }
+  if (query.gradeType !== '' && query.gradeType !== null && query.gradeType !== undefined) {
+    params.gradeType = query.gradeType
   }
   const keyword = (query.keyword || '').trim()
   if (keyword) params.keyword = keyword
@@ -283,6 +322,7 @@ function handleReset() {
   query.courseId = ''
   query.semesterId = ''
   query.auditStatus = ''
+  query.gradeType = ''
   query.keyword = ''
   query.pageNum = 1
   query.pageSize = 10

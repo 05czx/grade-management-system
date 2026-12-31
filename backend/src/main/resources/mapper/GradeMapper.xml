@@ -39,6 +39,27 @@
         <if test="q.auditStatus != null">
             AND g.audit_status = #{q.auditStatus}
         </if>
+        <!-- 成绩类型筛选：normal-正常，makeup-补考，retake-重修，deferred-缓考，absent-缺考 -->
+        <if test="q.gradeType != null and q.gradeType != ''">
+            <choose>
+                <when test="q.gradeType == 'makeup'">
+                    AND g.remark = '补考'
+                </when>
+                <when test="q.gradeType == 'retake'">
+                    AND (COALESCE(e.is_retake, 0) = 1 OR g.remark = '重修')
+                </when>
+                <when test="q.gradeType == 'deferred'">
+                    AND g.remark = '缓考'
+                </when>
+                <when test="q.gradeType == 'absent'">
+                    AND g.remark = '缺考'
+                </when>
+                <otherwise>
+                    AND COALESCE(e.is_retake, 0) = 0
+                    AND (g.remark IS NULL OR g.remark NOT IN ('补考', '缓考', '缺考', '作弊'))
+                </otherwise>
+            </choose>
+        </if>
         <if test="q.keyword != null and q.keyword != ''">
             AND (s.student_no LIKE CONCAT('%', #{q.keyword}, '%')
                  OR u.real_name LIKE CONCAT('%', #{q.keyword}, '%'))
@@ -217,6 +238,30 @@
         GROUP BY tc.id, tc.teaching_class_code, tc.teaching_class_name, co.course_name, co.credit,
                  tu.real_name, se.semester_name, tc.academic_year, tc.term, tc.semester_id
         ORDER BY tc.semester_id DESC, tc.id ASC
+    </select>
+
+    <!-- 可添加到教学班的学生（在读且尚未选该教学班），用于教师端添加补考 / 重修 / 正常学生 -->
+    <select id="selectAvailableStudents" resultType="com.university.grade.vo.StudentOptionVO">
+        SELECT s.id AS studentId,
+               s.student_no AS studentNo,
+               u.real_name AS studentName,
+               c.class_name AS className
+        FROM student s
+        JOIN sys_user u ON u.id = s.user_id
+        JOIN class_info c ON c.id = s.class_id
+        WHERE s.status = 1
+          AND NOT EXISTS (
+              SELECT 1 FROM enrollment e
+              WHERE e.teaching_class_id = #{teachingClassId}
+                AND e.student_id = s.id
+                AND e.status = 1
+          )
+        <if test="keyword != null and keyword != ''">
+            AND (s.student_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR u.real_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY s.student_no ASC
+        LIMIT 200
     </select>
 
 </mapper>

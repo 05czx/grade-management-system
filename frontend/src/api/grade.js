@@ -12,7 +12,22 @@ export function getTeachingClassStudents(teachingClassId) {
   return request.get(`/teacher/teaching-classes/${teachingClassId}/students`)
 }
 
-/** 批量保存成绩（草稿） */
+/** 可添加到教学班的学生（在读且尚未选该教学班），支持学号/姓名关键字 */
+export function getAvailableStudents(teachingClassId, params) {
+  return request.get(`/teacher/teaching-classes/${teachingClassId}/available-students`, { params })
+}
+
+/** 为教学班添加学生（正常 / 重修 / 补考） */
+export function addTeachingClassStudent(teachingClassId, data) {
+  return request.post(`/teacher/teaching-classes/${teachingClassId}/students`, data)
+}
+
+/** 从教学班移除学生（已审核通过的不可移除） */
+export function removeTeachingClassStudent(teachingClassId, studentId) {
+  return request.delete(`/teacher/teaching-classes/${teachingClassId}/students/${studentId}`)
+}
+
+/** 批量保存成绩（草稿，支持备注、补考、重修标记） */
 export function saveGrades(data) {
   return request.post('/teacher/grades/save', data)
 }

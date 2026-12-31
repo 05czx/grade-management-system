@@ -32,6 +32,12 @@ public class GradeQuery {
     /** 审核状态：0-未提交，1-待审核，2-已通过，3-已驳回 */
     private Integer auditStatus;
 
+    /**
+     * 成绩类型筛选：
+     * normal-正常，makeup-补考，retake-重修，deferred-缓考，absent-缺考；为空表示全部。
+     */
+    private String gradeType;
+
     /** 关键字：学号或姓名 */
     private String keyword;
 }
