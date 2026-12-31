@@ -37,12 +37,12 @@
  {
   "level": 1,
   "title": "三 系统设计",
-  "page": 7
+  "page": 8
  },
  {
   "level": 2,
   "title": "3.1 系统总体结构",
-  "page": 7
+  "page": 8
  },
  {
   "level": 2,
@@ -52,7 +52,7 @@
  {
   "level": 3,
   "title": "3.2.1 表现层设计（接口设计）",
-  "page": 8
+  "page": 9
  },
  {
   "level": 3,
@@ -77,126 +77,126 @@
  {
   "level": 3,
   "title": "3.3.2 数据表结构",
-  "page": 12
+  "page": 13
  },
  {
   "level": 2,
   "title": "3.4 界面设计",
-  "page": 19
+  "page": 20
  },
  {
   "level": 1,
   "title": "四 系统实现",
-  "page": 21
+  "page": 22
  },
  {
   "level": 2,
   "title": "4.1 开发环境配置",
-  "page": 21
+  "page": 22
  },
  {
   "level": 2,
   "title": "4.2 主要功能模块实现",
-  "page": 21
- },
- {
-  "level": 3,
-  "title": "4.2.1 用户登录与权限控制模块",
-  "page": 21
- },
- {
-  "level": 3,
-  "title": "4.2.2 教师成绩录入模块",
   "page": 22
  },
  {
   "level": 3,
-  "title": "4.2.3 管理员成绩审核与统计模块",
+  "title": "4.2.1 用户登录与权限控制模块",
+  "page": 22
+ },
+ {
+  "level": 3,
+  "title": "4.2.2 教师成绩录入模块",
   "page": 23
  },
  {
   "level": 3,
-  "title": "4.2.4 学生成绩查询模块",
+  "title": "4.2.3 管理员成绩审核与统计模块",
   "page": 24
  },
  {
   "level": 3,
-  "title": "4.2.5 基础数据管理模块",
+  "title": "4.2.4 学生成绩查询模块",
   "page": 25
+ },
+ {
+  "level": 3,
+  "title": "4.2.5 基础数据管理模块",
+  "page": 26
  },
  {
   "level": 1,
   "title": "五 系统测试",
-  "page": 26
+  "page": 27
  },
  {
   "level": 2,
   "title": "5.1 测试环境",
-  "page": 26
+  "page": 27
  },
  {
   "level": 2,
   "title": "5.2 功能测试用例及结果",
-  "page": 26
+  "page": 27
  },
  {
   "level": 2,
   "title": "5.3 性能与兼容性测试",
-  "page": 28
- },
- {
-  "level": 1,
-  "title": "六 部署与运行说明",
-  "page": 29
- },
- {
-  "level": 2,
-  "title": "6.1 部署步骤",
-  "page": 29
- },
- {
-  "level": 2,
-  "title": "6.2 系统运行环境要求与访问方式",
   "page": 30
  },
  {
   "level": 1,
-  "title": "七 总结与展望",
-  "page": 31
+  "title": "六 部署与运行说明",
+  "page": 30
  },
  {
   "level": 2,
-  "title": "7.1 项目总结",
-  "page": 31
+  "title": "6.1 部署步骤",
+  "page": 30
  },
  {
   "level": 2,
-  "title": "7.2 遇到的问题及解决方法",
-  "page": 31
- },
- {
-  "level": 2,
-  "title": "7.3 系统不足与改进方向",
+  "title": "6.2 系统运行环境要求与访问方式",
   "page": 32
  },
  {
   "level": 1,
-  "title": "附录（可选）",
+  "title": "七 总结与展望",
   "page": 33
+ },
+ {
+  "level": 2,
+  "title": "7.1 项目总结",
+  "page": 33
+ },
+ {
+  "level": 2,
+  "title": "7.2 遇到的问题及解决方法",
+  "page": 33
+ },
+ {
+  "level": 2,
+  "title": "7.3 系统不足与改进方向",
+  "page": 34
+ },
+ {
+  "level": 1,
+  "title": "附录（可选）",
+  "page": 34
  },
  {
   "level": 2,
   "title": "附录1：主要源代码目录结构",
-  "page": 33
+  "page": 34
  },
  {
   "level": 2,
   "title": "附录2：数据库建表SQL脚本",
-  "page": 33
+  "page": 35
  },
  {
   "level": 2,
   "title": "附录3：系统运行截图",
-  "page": 35
+  "page": 37
  }
 ]
